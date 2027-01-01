@@ -90,3 +90,34 @@ def param_sensitivity(df: pd.DataFrame, strategy: Strategy, param_name: str, gri
 def _sharpe(r: pd.Series, periods_per_year: int) -> float:
     s = r.std()
     return float(r.mean() / s * np.sqrt(periods_per_year)) if s > 0 else np.nan
+
+
+def sanity_flags(summary: dict, folds: pd.DataFrame | None = None,
+                 param_name: str | None = None, grid: list | None = None,
+                 max_daily_sharpe: float = 2.0, min_overfit_tax: float = 0.2,
+                 max_hit_rate: float = 0.60) -> list[str]:
+    """Red flags that usually mean a BUG, not an edge. Investigate before celebrating.
+
+    Thresholds are for daily-bar strategies on a single liquid asset. They are
+    deliberately paranoid: a false alarm costs minutes, a missed bug costs money.
+    """
+    flags = []
+    if summary.get("sharpe", 0) > max_daily_sharpe:
+        flags.append(f"Sharpe {summary['sharpe']:.2f} > {max_daily_sharpe}: check for lookahead "
+                     "(signal and return from the same bar?) before anything else.")
+    if summary.get("hit_rate", 0) > max_hit_rate:
+        flags.append(f"Daily hit rate {summary['hit_rate']:.1%} > {max_hit_rate:.0%}: "
+                     "unusually high for a trend strategy; suspect leakage.")
+    if folds is not None and len(folds):
+        tax = folds["is_sharpe"].mean() - folds["oos_sharpe"].mean()
+        if tax < min_overfit_tax:
+            flags.append(f"Overfitting tax {tax:.2f} < {min_overfit_tax}: in-sample and "
+                         "out-of-sample agree suspiciously well; a leak affects both equally.")
+        if param_name and grid:
+            chosen = folds[f"best_{param_name}"]
+            at_edge = chosen.isin([min(grid), max(grid)]).mean()
+            if at_edge > 0.5:
+                flags.append(f"{at_edge:.0%} of folds chose a grid edge ({param_name}="
+                             f"{chosen.mode().iloc[0]}): ask WHY the extreme wins before "
+                             "widening the grid.")
+    return flags

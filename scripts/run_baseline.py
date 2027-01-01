@@ -79,6 +79,18 @@ def main() -> None:
     print(f"\nAvg in-sample Sharpe {folds['is_sharpe'].mean():.2f} vs out-of-sample "
           f"{folds['oos_sharpe'].mean():.2f} -> overfitting tax ~{gap:.2f}")
 
+    # 3b. Too-good-to-be-true checks.
+    flags = validation.sanity_flags(metrics.summarize(oos_bt, ppy), folds, "lookback", LOOKBACKS)
+    for name, bt in runs.items():
+        flags += [f"[{name}] {f}" for f in validation.sanity_flags(metrics.summarize(bt, ppy))]
+    if flags:
+        print("\n" + "!" * 78 + "\nSANITY WARNINGS: these usually mean a bug, not an edge")
+        for f in flags:
+            print(f"  ! {f}")
+        print("!" * 78)
+    else:
+        print("\nSanity checks: no red flags")
+
     # 4. Plot.
     out = ROOT / "reports" / f"001_{'synthetic' if args.synthetic else args.symbol}_{args.interval}.png"
     out.parent.mkdir(exist_ok=True)

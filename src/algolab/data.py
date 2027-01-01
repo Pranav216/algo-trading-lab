@@ -113,3 +113,22 @@ def synthetic(n: int = 2500, seed: int = 0, drift: float = 0.0,
     low = np.minimum(open_, close) * (1 - np.abs(rng.normal(0, vol / 4, n)))
     return pd.DataFrame({"open": open_, "high": high, "low": low, "close": close,
                          "volume": 1.0}, index=idx)
+
+
+def shuffled(df: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
+    """Same daily returns as `df`, in random order: a permutation null.
+
+    Keeps everything about the return DISTRIBUTION (drift, volatility, fat tails,
+    crash days) but destroys the ORDER, so trends, momentum and volatility
+    clustering cannot exist by construction. If a timing strategy does as well on
+    shuffled data as on real data, its 'edge' never depended on timing.
+    Only close is meaningful; open/high/low are rebuilt so the frame validates.
+    """
+    rng = np.random.default_rng(seed)
+    log_ret = np.log(df["close"]).diff().dropna().to_numpy()
+    perm = np.r_[0.0, rng.permutation(log_ret)]
+    close = df["close"].iloc[0] * np.exp(np.cumsum(perm))
+    open_ = np.r_[close[0], close[:-1]]
+    return pd.DataFrame({"open": open_, "high": np.maximum(open_, close),
+                         "low": np.minimum(open_, close), "close": close,
+                         "volume": 1.0}, index=df.index)

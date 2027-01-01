@@ -55,13 +55,16 @@ larger than the ~0.6 tax on pure noise. The selected lookback jumps around (20 �
 3. What does look robust is **drawdown reduction** (-56% vs -77%) from sitting in cash
    in bear trends, and vol targeting cuts drawdown further. That's risk management,
    not alpha.
+   **Correction (experiment 002):** shuffled-return tests give p = 0.13 for the drawdown
+   improvement. Much of it comes from simply being in cash ~half the time, not from
+   momentum timing. Not "robust" until tested against a matched-exposure benchmark.
 4. At realistic retail CFD costs (≥30 bps round trip), the OOS Sharpe advantage
    disappears completely.
 5. The recent regime (2025–26) is hostile to the signal. Decay or a bad patch? Not
    answerable yet.
 
 ## Next
-- [ ] Run 20+ synthetic seeds; how often does noise produce an OOS Sharpe gap ≥0.15?
+- [x] Run 20+ synthetic seeds; how often does noise produce an OOS Sharpe gap ≥0.15? → experiment 002: p = 0.051
 - [ ] Replace walk-forward "pick the best" with a fixed ensemble of lookbacks (20/40/60/120): fewer degrees of freedom.
 - [ ] Repeat on ETHUSDT and 4h bars: does the effect generalise?
 - [ ] Add funding/swap costs for leveraged or short positions.
