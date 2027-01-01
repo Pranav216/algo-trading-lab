@@ -27,7 +27,8 @@ src/algolab/
   strategies.py   buy & hold, time-series momentum, MA crossover, volatility targeting
   validation.py   lookahead checker, walk-forward optimisation, parameter sensitivity
 scripts/
-  run_baseline.py experiment 001
+  run_baseline.py       experiment 001 (prints sanity warnings if results look too good)
+  run_noise_control.py  experiment 002: permutation test against shuffled-return worlds
 experiments/      one markdown write-up per experiment
 tests/            tests that pin down timing, costs and lookahead
 ```
@@ -41,6 +42,7 @@ pytest -q
 python scripts/run_baseline.py --synthetic    # control: zero-edge random walk
 python scripts/run_baseline.py                # BTC/USDT daily, downloads from Binance once
 python scripts/run_baseline.py --cost-bps 30  # cost stress test
+python scripts/run_noise_control.py           # is the result distinguishable from noise?
 ```
 
 Data comes from Binance's public market-data endpoint (`data-api.binance.vision`): no

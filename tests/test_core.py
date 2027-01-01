@@ -17,10 +17,17 @@ def df():
     return data.synthetic(n=800, seed=1)
 
 
-def test_always_long_earns_asset_return_from_second_bar(df):
-    bt = backtest.run(df["close"], pd.Series(1.0, index=df.index), cost_bps=0)
-    assert bt["net_ret"].iloc[0] == 0
-    np.testing.assert_allclose(bt["net_ret"].iloc[1:], bt["asset_ret"].iloc[1:])
+def test_position_decided_at_bar_t_earns_bar_t_plus_1_only():
+    # Known-answer timing test. Prices move +10% on bar 3 and +20% on bar 4.
+    # The strategy goes long at the CLOSE of bar 3. It could not have traded before
+    # that close, so it must miss bar 3's +10% and earn exactly bar 4's +20%.
+    # Removing .shift(1) in the engine makes this fail (it would earn bar 3 too).
+    idx = pd.date_range("2020-01-01", periods=6, freq="D", tz="UTC")
+    close = pd.Series([100, 100, 100, 110, 132, 132], index=idx, dtype=float)
+    target = pd.Series([0, 0, 0, 1, 1, 1], index=idx, dtype=float)
+    bt = backtest.run(close, target, cost_bps=0)
+    np.testing.assert_allclose(bt["net_ret"].to_numpy(), [0, 0, 0, 0, 0.20, 0])
+    np.testing.assert_allclose(bt["position"].to_numpy(), [0, 0, 0, 0, 1, 1])
 
 
 def test_position_is_shifted_so_same_bar_signal_cannot_be_perfect(df):
@@ -81,3 +88,27 @@ def test_summarize_keys(df):
     bt = backtest.run(df["close"], strategies.buy_and_hold(df))
     s = metrics.summarize(bt)
     assert {"sharpe", "max_drawdown", "cagr", "ann_turnover"} <= s.keys()
+
+
+def test_sanity_flags_fire_on_too_good_results():
+    folds = pd.DataFrame({"is_sharpe": [3.6, 3.7], "oos_sharpe": [3.5, 3.6],
+                          "best_lookback": [10, 10]})
+    flags = validation.sanity_flags({"sharpe": 3.5, "hit_rate": 0.65}, folds,
+                                    "lookback", [10, 60, 250])
+    assert len(flags) == 4
+
+
+def test_sanity_flags_quiet_on_plausible_results():
+    folds = pd.DataFrame({"is_sharpe": [1.5, 1.6], "oos_sharpe": [0.6, 0.5],
+                          "best_lookback": [40, 60]})
+    assert validation.sanity_flags({"sharpe": 0.8, "hit_rate": 0.51}, folds,
+                                   "lookback", [10, 40, 60, 250]) == []
+
+
+def test_shuffled_keeps_return_distribution_but_not_order(df):
+    sh = data.shuffled(df, seed=3)
+    data.validate(sh)
+    a = np.log(df["close"]).diff().dropna().sort_values().to_numpy()
+    b = np.log(sh["close"]).diff().dropna().sort_values().to_numpy()
+    np.testing.assert_allclose(a, b, rtol=1e-9, atol=1e-12)
+    assert not np.allclose(df["close"].to_numpy(), sh["close"].to_numpy())
