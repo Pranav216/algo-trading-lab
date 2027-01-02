@@ -32,6 +32,7 @@ src/algolab/
 scripts/
   run_baseline.py       experiment 001 (prints sanity warnings if results look too good)
   run_noise_control.py  experiment 002: permutation test against shuffled-return worlds
+  run_exposure_control.py  experiment 003: TSMOM vs constant-weight and random-timing benchmarks
 experiments/      one markdown write-up per experiment
 docs/             beginner's guide
 tests/            tests that pin down timing, costs and lookahead
@@ -47,6 +48,7 @@ python scripts/run_baseline.py --synthetic    # control: zero-edge random walk
 python scripts/run_baseline.py                # BTC/USDT daily, downloads from Binance once
 python scripts/run_baseline.py --cost-bps 30  # cost stress test
 python scripts/run_noise_control.py           # is the result distinguishable from noise?
+python scripts/run_exposure_control.py        # is it timing, or just owning less?
 ```
 
 Data comes from Binance's public market-data endpoint (`data-api.binance.vision`): no

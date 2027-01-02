@@ -239,6 +239,17 @@ need the tests and the smoke alarm as well.
   called it "robust"; the shuffle test showed otherwise, and the write-up was corrected.
   That's the process working.
 
+**Experiment 003: timing, or just owning less?**
+([full write-up](../experiments/003-exposure-control.md))
+- Simply holding **60% of your money in Bitcoin, all the time, with no trading** had
+  exactly the same worst crash as trend-following (−55.9%) in the honest test.
+- So most of the "crash protection" came from owning less Bitcoin, not from clever
+  timing.
+- Compared fairly (same amount of bumpiness), trend-following was slightly better, but
+  only at low trading costs.
+- Side lesson: scaling a position up or down never changes its Sharpe ratio. That's why
+  Sharpe is the right way to compare strategies that carry different amounts of risk.
+
 **Bottom line:** no money-making strategy found yet. Most rules don't survive honest
 testing, so that's the normal outcome. What exists now is a working machine that can tell
 a real edge from a lucky one, and that machine is the real asset.
@@ -251,7 +262,7 @@ a real edge from a lucky one, and that machine is the real asset.
 |---|---|---|
 | 1. Build the machine | data, simulator, scorecard, tests | ✅ done |
 | 2. Simple strategies | buy & hold, trend-following | ✅ done (exp 001) |
-| 3. Learn to kill strategies | walk-forward, shuffle test, smoke alarms | ✅ mostly done (exp 002) |
+| 3. Learn to kill strategies | walk-forward, shuffle test, smoke alarms, fair benchmarks | ✅ done (exp 002–003) |
 | 4. Breadth | Does it work on ETH? On 4-hour candles? | next |
 | 5. Realism | better cost modelling, how orders actually fill | later |
 | 6. Paper trading | run it live with fake money for 1–2 months | later |

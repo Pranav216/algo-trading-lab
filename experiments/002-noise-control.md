@@ -65,7 +65,7 @@ signal.
 - Trials logged: 10 (001) + 1 permutation test = 11.
 
 ## Next
-- [ ] Fairer drawdown benchmark: constant 50% BTC (matched exposure) vs TSMOM.
+- [x] Fairer drawdown benchmark: constant 50% BTC (matched exposure) vs TSMOM → experiment 003: drawdown benefit is mostly lower exposure.
 - [ ] Fixed lookback ensemble (20/40/60/120) instead of walk-forward picking the best.
 - [ ] Same test on ETHUSDT: does the effect generalise, or was it BTC-specific luck?
 - [ ] Block bootstrap null to evaluate vol targeting.
