@@ -4,6 +4,9 @@ A from-scratch research lab for learning systematic trading. This is a learning 
 first: the goal is to build the skills to tell a real edge from a lucky backtest, and
 only then decide whether any strategy deserves real capital.
 
+New to quant or trading? Start with the **[beginner's guide](docs/beginners-guide.md)**:
+a plain-language walkthrough of the whole project.
+
 ## Ground rules
 
 1. **No real money until a strategy passes every stage below.** No exceptions for a
@@ -30,6 +33,7 @@ scripts/
   run_baseline.py       experiment 001 (prints sanity warnings if results look too good)
   run_noise_control.py  experiment 002: permutation test against shuffled-return worlds
 experiments/      one markdown write-up per experiment
+docs/             beginner's guide
 tests/            tests that pin down timing, costs and lookahead
 ```
 
